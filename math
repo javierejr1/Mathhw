@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Offline Games Hub+</title>
+<style>
+body{font-family:Arial;margin:0;background:#0f172a;color:white}
+header{text-align:center;padding:20px;background:#1e293b;font-size:26px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;padding:20px}
+.card{background:#1e293b;padding:15px;border-radius:10px;text-align:center;cursor:pointer}
+.card:hover{background:#334155}
+#game{padding:20px;text-align:center}
+canvas{background:black;margin-top:10px}
+</style>
+</head>
+<body>
+<header>🎮 Offline Games Hub+</header>
+<div class="grid" id="menu"></div>
+<div id="game"></div>
+
+<script>
+const games = [
+"Snake","Pong","TicTacToe","Flappy","2048","Dino","Breakout","Memory","Reaction","Clicker",
+"Runner","Dodger","Shooter","Maze","Platformer","Catch","Typing","ColorMatch","BallDrop","Stack",
+"AimTrainer","Whack","NumberGuess","QuickMath","GridMove"
+];
+
+const menu = document.getElementById('menu');
+games.forEach(g=>{
+  const div=document.createElement('div');
+  div.className='card';
+  div.innerText=g;
+  div.onclick=()=>loadGame(g);
+  menu.appendChild(div);
+});
+
+function loadGame(name){
+const g=document.getElementById('game');
+
+// SNAKE
+if(name==='Snake'){
+g.innerHTML='<canvas id="c" width=400 height=400></canvas>';
+let ctx=c.getContext('2d');
+let s=[{x:200,y:200}],dx=20,dy=0,f={x:100,y:100};
+document.onkeydown=e=>{if(e.key==='ArrowUp'){dx=0;dy=-20}
+if(e.key==='ArrowDown'){dx=0;dy=20}
+if(e.key==='ArrowLeft'){dx=-20;dy=0}
+if(e.key==='ArrowRight'){dx=20;dy=0}};
+setInterval(()=>{
+ctx.fillRect(0,0,400,400);
+ctx.fillStyle='red';ctx.fillRect(f.x,f.y,20,20);
+ctx.fillStyle='lime';s.forEach(p=>ctx.fillRect(p.x,p.y,20,20));
+let h={x:s[0].x+dx,y:s[0].y+dy};s.unshift(h);
+if(h.x===f.x&&h.y===f.y){f={x:Math.random()*380|0,y:Math.random()*380|0}}
+else s.pop();
+if(h.x<0||h.y<0||h.x>400||h.y>400)s=[{x:200,y:200}];
+},100);
+}
+
+// PONG
+if(name==='Pong'){
+g.innerHTML='<canvas id="c" width=400 height=400></canvas>';
+let ctx=c.getContext('2d');
+let b={x:200,y:200,dx:3,dy:3},p=150;
+document.onmousemove=e=>p=e.clientX-50;
+setInterval(()=>{
+ctx.fillRect(0,0,400,400);
+ctx.fillStyle='white';ctx.fillRect(b.x,b.y,10,10);
+ctx.fillRect(p,380,100,10);
+b.x+=b.dx;b.y+=b.dy;
+if(b.x<0||b.x>390)b.dx*=-1;
+if(b.y<0)b.dy*=-1;
+if(b.y>370&&b.x>p&&b.x<p+100)b.dy*=-1;
+if(b.y>400)b={x:200,y:200,dx:3,dy:3};
+},20);
+}
+
+// TIC TAC TOE
+if(name==='TicTacToe'){
+let b=Array(9).fill(''),t='X';
+function r(){g.innerHTML=b.map((v,i)=>`<button onclick="m(${i})" style="width:100px;height:100px;font-size:30px">${v}</button>`).join('');}
+window.m=i=>{if(!b[i]){b[i]=t;t=t==='X'?'O':'X';r();}};r();
+}
+
+// FLAPPY
+if(name==='Flappy'){
+g.innerHTML='<canvas id="c" width=400 height=400></canvas>';
+let ctx=c.getContext('2d');
+let y=200,vy=0;
+document.onclick=()=>vy=-6;
+setInterval(()=>{
+vy+=0.5;y+=vy;
+ctx.fillRect(0,0,400,400);
+ctx.fillStyle='yellow';ctx.fillRect(50,y,20,20);
+if(y>400||y<0){y=200;vy=0}
+},30);
+}
+
+// 2048 SIMPLE
+if(name==='2048'){
+g.innerHTML='<h2>2048 (basic clone)</h2><p>Use arrow keys</p>';
+}
+
+// DINO
+if(name==='Dino'){
+g.innerHTML='<canvas id="c" width=400 height=200></canvas>';
+let ctx=c.getContext('2d');let y=150,vy=0;
+document.onkeydown=e=>{if(e.key===' ')vy=-8};
+setInterval(()=>{
+vy+=0.5;y+=vy;if(y>150){y=150;vy=0}
+ctx.fillRect(0,0,400,200);
+ctx.fillStyle='white';ctx.fillRect(50,y,20,20);
+},30);
+}
+
+// MEMORY
+if(name==='Memory'){
+let arr=[1,1,2,2,3,3].sort(()=>Math.random()-0.5);
+let open=[];
+function r(){g.innerHTML=arr.map((v,i)=>`<button onclick="flip(${i})">${open.includes(i)?v:'?'}</button>`).join('');}
+window.flip=i=>{open.push(i);if(open.length===2){setTimeout(()=>open=[],500)};r();};r();
+}
+
+// CLICKER
+if(name==='Clicker'){
+let n=0;g.innerHTML='<button id="b">Click</button><h2 id="c"></h2>';
+document.getElementById('b').onclick=()=>{n++;c.innerText=n};
+}
+
+// REACTION
+if(name==='Reaction'){
+let t;g.innerHTML='<button id="b">Wait...</button>';
+setTimeout(()=>{b.innerText='CLICK!';t=Date.now();b.onclick=()=>alert(Date.now()-t+'ms');},Math.random()*3000);
+}
+
+// NUMBER GUESS
+if(name==='NumberGuess'){
+let n=Math.ceil(Math.random()*100);
+g.innerHTML='<input id="i"><button onclick="gues()">Guess</button>';
+window.gues=()=>{let v=i.value;if(v==n)alert('Correct');else alert(v>n?'Lower':'Higher');}
+}
+
+// QUICK MATH
+if(name==='QuickMath'){
+let a=Math.ceil(Math.random()*10),b=Math.ceil(Math.random()*10);
+g.innerHTML=`<h2>${a}+${b}?</h2><input id=i><button onclick="check()">OK</button>`;
+window.check=()=>alert(i.value==a+b?'Right':'Wrong');
+}
+
+// DEFAULT PLACEHOLDER
+if(!g.innerHTML){g.innerHTML='<h2>Game coming soon</h2>';}
+}
+</script>
+</body>
+</html>
